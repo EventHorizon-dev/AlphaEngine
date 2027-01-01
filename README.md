@@ -1,64 +1,70 @@
-# AlphaEngine | Portfolio Optimizer
+# AlphaEngine
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![Flask](https://img.shields.io/badge/Flask-Web%20Framework-green.svg)](https://flask.palletsprojects.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+A Flask web application for experimenting with portfolio allocation using concepts from Modern Portfolio Theory. It retrieves historical market data, estimates portfolio risk and uses numerical optimization to search for asset weights that minimize portfolio variance.
 
-**AlphaEngine** is an interactive web application built with **Flask** and **Python**. It computes the optimal asset allocation for an investment portfolio by minimizing risk using Modern Portfolio Theory (MPT), and generates an interactive donut chart with **Plotly**.
+## Features
 
----
+- Historical market data retrieval with `yfinance`.
+- Portfolio variance calculations using NumPy and Pandas.
+- Constrained optimization with SciPy's SLSQP solver.
+- Flask backend and browser-based interface.
+- Interactive allocation chart rendered with Plotly.
 
-## Key Features
+## Technology stack
 
-* **Real-Time Market Data:** Fetches live financial data using the Yahoo Finance API (`yfinance`).
-* **Mathematical Optimization:** Uses the SLSQP algorithm (`scipy.optimize`) to calculate the optimal asset weights for minimum portfolio variance.
-* **Modern Web Dashboard:** A clean, responsive interface featuring dynamic input fields built with JavaScript.
-* **Interactive Visualizations:** Renders a sleek, responsive donut chart using Plotly.
+| Area | Tools |
+| --- | --- |
+| Backend | Python, Flask |
+| Data processing | NumPy, Pandas |
+| Optimization | SciPy |
+| Market data | yfinance |
+| Visualization | Plotly |
+| Frontend | HTML, CSS, JavaScript |
 
----
+## Requirements
 
-## Tech Stack
+- Python 3.10+
+- Dependencies listed in `requirements.txt`
 
-* **Backend:** Python, Flask
-* **Math & Data Science:** NumPy, SciPy, Pandas
-* **Financial Data:** yfinance
-* **Visualization:** Plotly
-* **Frontend:** HTML5, CSS3, JavaScript
+## Installation
 
----
+Clone the repository and enter the project directory:
 
-## Installation and Setup
+```bash
+git clone https://github.com/EventHorizon-dev/AlphaEngine.git
+cd AlphaEngine
+```
 
-Follow these steps to run the project locally on your machine:
+Install the dependencies:
 
-1. **Clone the repository:**
-   git clone https://github.com/EventHorizon-dev/AlphaEngine.git
-   cd AlphaEngine
+```bash
+python -m pip install -r requirements.txt
+```
 
-2. **Install the required dependencies:**
-   pip install -r requirements.txt
+## Run locally
 
-3. **Run the Flask application:**
-   python moteur.py
+Start the Flask application:
 
-4. **Open your browser and navigate to:**
-   http://127.0.0.1:5000
+```bash
+python moteur.py
+```
 
----
+Then open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
 
-##   Project Structure
+## Method
+
+The application uses historical price data to estimate returns and covariance. The optimizer then searches for asset weights that minimize estimated portfolio variance, subject to the constraints implemented in the project.
+
+The output is an educational illustration of a quantitative method. It is not investment advice, and historical data or an optimized allocation does not guarantee future performance.
+
+## Project structure
 
 ```text
 AlphaEngine/
-│
-├── moteur.py               # Main Flask application logic
-├── requirements.txt        # Project dependencies
-├── README.md               # Project documentation
+├── moteur.py
+├── requirements.txt
 └── templates/
-    └── index.html          # Frontend dashboard interface
-````
+    └── index.html
+```
+
 ---
-
-## Author
-
-Developed with passion by **EventHorizon-dev**. Feel free to check out my other projects on GitHub!
