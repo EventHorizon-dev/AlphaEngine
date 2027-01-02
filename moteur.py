@@ -6,72 +6,99 @@ import plotly.express as px
 import plotly.io as pio
 
 app = Flask(__name__)
-def calculer_variance_portefeuille(poids, matrice_cov):
-    return np.dot(poids.T, np.dot(matrice_cov, poids))
-@app.route('/', methods=['GET', 'POST'])
 
 
-def accueil():
-    if request.method == 'POST':
-        liste_noms = request.form.getlist('nom_actif[]')
-        nombre_actifs=len(liste_noms)
-        if nombre_actifs < 2:
-            return render_template('index.html',
-                                   error_msg="Veuillez entrer au moins 2 actions pour optimiser un portefeuille.")
+def portfolio_variance(weights, covariance_matrix):
+    return np.dot(weights.T, np.dot(covariance_matrix, weights))
 
-        donnees = yf.download(liste_noms, period="max")['Close']
-        donnees = donnees.tail(20)
-        if donnees.empty or (len(liste_noms) > 1 and donnees.dropna(axis=1).shape[1] < len(liste_noms)):
-            # On renvoie la page avec un message d'erreur explicite
-            return render_template('index.html',
-                                   error_msg="Un ou plusieurs tickers sont invalides. Vérifiez les symboles (ex: AAPL, MSFT).")
 
-        # Si tout est bon, on continue les calculs normalement
-        rendements_quotidiens = donnees.pct_change().dropna()
-        # 2. On calcule les rendements moyens annuels (on multiplie par 252, le nombre de jours de bourse par an)
-        rendements_annuels = rendements_quotidiens.mean() * 252
+@app.route("/", methods=["GET", "POST"])
+def home():
+    if request.method == "POST":
+        asset_tickers = request.form.getlist("asset_ticker[]")
+        asset_count = len(asset_tickers)
 
-        # 3. On calcule la matrice de covariance annuelle
-        matrice_cov_annuelle = rendements_quotidiens.cov() * 252
-        n = len(liste_noms)
-        poids_initiaux = [1.0 / n] * n
-        limites = [(0, 1) for _ in range(n)]
-        contraintes = ({'type': 'eq', 'fun': lambda w: np.sum(w) - 1})
+        if asset_count < 2:
+            return render_template(
+                "index.html",
+                error_msg="Enter at least 2 assets to optimize a portfolio."
+            )
 
-        # 4. Lancement de l'optimiseur
-        resultat = minimize(calculer_variance_portefeuille, poids_initiaux,
-                            args=(matrice_cov_annuelle,),
-                            method='SLSQP', bounds=limites, constraints=contraintes)
+        price_data = yf.download(asset_tickers, period="max")["Close"]
+        price_data = price_data.tail(20)
 
-        poids_ideaux = resultat.x
+        if price_data.empty or (
+            len(asset_tickers) > 1
+            and price_data.dropna(axis=1).shape[1] < len(asset_tickers)
+        ):
+            return render_template(
+                "index.html",
+                error_msg=(
+                    "One or more ticker symbols are invalid. "
+                    "Check the symbols (e.g. AAPL, MSFT)."
+                )
+            )
 
-        resultats_visuels={}
-        for nom, poids in zip(liste_noms, poids_ideaux):
-            resultats_visuels[nom] = round(poids * 100, 2)
-        fig = px.pie(
-            names=list(resultats_visuels.keys()),
-            values=list(resultats_visuels.values()),
-            hole=0.4  # Cette option crée le trou au milieu pour faire un "Donut Chart"
+        # Calculate daily returns.
+        daily_returns = price_data.pct_change().dropna()
+
+        # Estimate annualized average returns (252 trading days per year).
+        annual_returns = daily_returns.mean() * 252
+
+        # Calculate the annualized covariance matrix.
+        annual_covariance_matrix = daily_returns.cov() * 252
+
+        asset_count = len(asset_tickers)
+        initial_weights = [1.0 / asset_count] * asset_count
+        bounds = [(0, 1) for _ in range(asset_count)]
+        constraints = ({"type": "eq", "fun": lambda weights: np.sum(weights) - 1})
+
+        # Run the optimizer.
+        optimization_result = minimize(
+            portfolio_variance,
+            initial_weights,
+            args=(annual_covariance_matrix,),
+            method="SLSQP",
+            bounds=bounds,
+            constraints=constraints
         )
 
-            # 2. On transforme ce graphique en un bloc HTML/JavaScript lisible par le navigateur
+        optimal_weights = optimization_result.x
+
+        visual_results = {}
+        for ticker, weight in zip(asset_tickers, optimal_weights):
+            visual_results[ticker] = round(weight * 100, 2)
+
+        figure = px.pie(
+            names=list(visual_results.keys()),
+            values=list(visual_results.values()),
+            hole=0.4  # Creates a donut chart.
+        )
+
+        # Convert the chart into HTML/JavaScript for the browser.
         graph_html = pio.to_html(
-                fig,
-                full_html=False,
-                include_plotlyjs='cdn',
-                config={
-                    'displayModeBar': True,  # On affiche la barre d'outils
-                    'displaylogo': False,  # On cache le logo Plotly
-                    # On liste ici tous les boutons qu'on veut ENLEVER (on ne garde que l'appareil photo)
-                    'modeBarButtonsToRemove': [
-                        'zoom2d', 'pan2d', 'select2d', 'lasso2d',
-                        'zoomIn2d', 'zoomOut2d', 'autoScale2d', 'resetScale2d'
-                    ]
-                }
-            )
-        return render_template('index.html', resultats=resultats_visuels, graph_html=graph_html)
-    return render_template('index.html', resultats=None, graph_html=None)
+            figure,
+            full_html=False,
+            include_plotlyjs="cdn",
+            config={
+                "displayModeBar": True,
+                "displaylogo": False,
+                # Keep the camera button and remove the other mode-bar controls.
+                "modeBarButtonsToRemove": [
+                    "zoom2d", "pan2d", "select2d", "lasso2d",
+                    "zoomIn2d", "zoomOut2d", "autoScale2d", "resetScale2d"
+                ]
+            }
+        )
 
-if __name__ == '__main__':
+        return render_template(
+            "index.html",
+            results=visual_results,
+            graph_html=graph_html
+        )
+
+    return render_template("index.html", results=None, graph_html=None)
+
+
+if __name__ == "__main__":
     app.run(debug=True)
-
