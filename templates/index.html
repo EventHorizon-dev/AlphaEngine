@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>AlphaEngine | Optimisation de Portefeuille</title>
+    <title>AlphaEngine | Portfolio Optimization</title>
     <style>
-        /* 1. Style global de la page */
+        /* 1. Global page styles */
         body {
             font-family: sans-serif;
             color: #2d3748;
@@ -15,7 +15,7 @@
             align-items: center;
         }
 
-        /* 2. Style de la boîte principale blanche */
+        /* 2. Main white container */
         .container {
             background-color: #ffffff;
             padding: 30px;
@@ -25,7 +25,7 @@
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
         }
 
-        /* 3. Style des lignes d'actifs (champs + poubelles) */
+        /* 3. Asset input rows */
         .input-group {
             display: flex;
             align-items: center;
@@ -43,7 +43,7 @@
             box-sizing: border-box;
         }
 
-        /* 4. Style des boutons */
+        /* 4. Button styles */
         .btn-add {
             width: 100%;
             background-color: transparent;
@@ -85,7 +85,7 @@
 
         input[type="submit"] {
             width: 100%;
-            background-color: #1e293b; /* Bleu Navy */
+            background-color: #1e293b;
             color: white;
             padding: 12px;
             border: none;
@@ -95,7 +95,7 @@
             font-size: 14px;
         }
 
-        /* 5. Style de la boîte de résultats */
+        /* 5. Results panel */
         .results-box {
             margin-top: 25px;
             padding: 20px;
@@ -134,24 +134,23 @@
     </style>
 
     <script>
-        // Fonction qui ajoute une ligne avec la poubelle ET l'autocomplétion connectée
-        function ajouterUneLigne() {
-            const boite = document.getElementById('conteneur-actifs');
-            const nouvelleLigne = document.createElement('div');
-            nouvelleLigne.className = "input-group";
+        // Add an asset input row with a delete button and autocomplete.
+        function addAssetRow() {
+            const container = document.getElementById('asset-container');
+            const newRow = document.createElement('div');
+            newRow.className = "input-group";
 
-            nouvelleLigne.innerHTML = `
-                <input type="text" name="nom_actif[]" placeholder="Nom (ex: AAPL)" list="liste-actifs" required>
+            newRow.innerHTML = `
+                <input type="text" name="asset_ticker[]" placeholder="Ticker (e.g. AAPL)" list="asset-list" required>
                 <button type="button" class="btn-delete" onclick="this.parentElement.remove()">🗑️</button>
             `;
 
-            boite.appendChild(nouvelleLigne);
+            container.appendChild(newRow);
         }
     </script>
 </head>
 
 <body>
-
     <div class="container">
         <h1>AlphaEngine</h1>
         {% if error_msg %}
@@ -161,26 +160,26 @@
         {% endif %}
 
         <form method="POST">
-            <div id="conteneur-actifs">
+            <div id="asset-container">
                 <div class="input-group">
-                    <input type="text" name="nom_actif[]" placeholder="Nom (ex: AAPL)" list="liste-actifs" required>
+                    <input type="text" name="asset_ticker[]" placeholder="Ticker (e.g. AAPL)" list="asset-list" required>
                     <button type="button" class="btn-delete" onclick="this.parentElement.remove()">🗑️</button>
                 </div>
             </div>
 
-            <button type="button" class="btn-add" onclick="ajouterUneLigne()">+ Ajouter une action</button>
+            <button type="button" class="btn-add" onclick="addAssetRow()">+ Add an asset</button>
 
-            <input type="submit" value="Calculer le Portefeuille Idéal">
+            <input type="submit" value="Optimize Portfolio">
         </form>
 
-        {% if resultats %}
+        {% if results %}
             <div class="results-box">
-                <h2 class="results-title"> PORTEFEUILLE IDÉAL TROUVÉ</h2>
+                <h2 class="results-title">OPTIMIZED PORTFOLIO</h2>
                 <ul class="results-list">
-                    {% for nom, poids in resultats.items() %}
+                    {% for name, weight in results.items() %}
                         <li>
-                            <span style="font-weight: bold;">{{ nom }}</span>
-                            <span style="color: #0f5132; font-weight: bold;">{{ poids }}%</span>
+                            <span style="font-weight: bold;">{{ name }}</span>
+                            <span style="color: #0f5132; font-weight: bold;">{{ weight }}%</span>
                         </li>
                     {% endfor %}
                 </ul>
@@ -188,21 +187,21 @@
                 {% if graph_html %}
                     {{ graph_html|safe }}
                 {% endif %}
-            </div>
+                </div>
             </div>
         {% endif %}
 
-        <datalist id="liste-actifs">
+        <datalist id="asset-list">
             <option value="SPCX">SpaceX (Space Exploration Technologies)</option>
             <option value="AAPL">Apple Inc.</option>
             <option value="MSFT">Microsoft Corp.</option>
             <option value="AMZN">Amazon.com Inc.</option>
             <option value="NVDA">NVIDIA Corp.</option>
             <option value="GOOGL">Alphabet Inc. (Google)</option>
-            <option value="META">Meta Platforms (Facebook)</option>
+            <option value="META">Meta Platforms</option>
             <option value="TSLA">Tesla Inc.</option>
             <option value="NFLX">Netflix Inc.</option>
         </datalist>
-
-    </div> </body>
+    </div>
+</body>
 </html>
