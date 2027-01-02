@@ -2,6 +2,12 @@
 
 A Flask web application for experimenting with portfolio allocation using concepts from Modern Portfolio Theory. It retrieves historical market data, estimates portfolio risk and uses numerical optimization to search for asset weights that minimize portfolio variance.
 
+## Demo
+
+[▶ Watch the AlphaEngine screen recording](https://github.com/EventHorizon-dev/AlphaEngine/blob/main/Enregistrement%20de%20l'%C3%A9cran%202026-11-28%20120357.mp4)
+
+The recording is stored in this repository and is linked here near the top so visitors can find it immediately.
+
 ## Features
 
 - Historical market data retrieval with `yfinance`.
@@ -61,6 +67,7 @@ The output is an educational illustration of a quantitative method. It is not in
 
 ```text
 AlphaEngine/
+├── Enregistrement de l'écran 2026-11-28 120357.mp4
 ├── moteur.py
 ├── requirements.txt
 └── templates/
